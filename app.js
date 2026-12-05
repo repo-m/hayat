@@ -2,6 +2,7 @@
   'use strict';
   const L = window.Life;
   const $ = (id) => document.getElementById(id);
+  const hint = $('hint');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const SITE = 'https://repo-m.github.io/hayat/';
   const TEASER = 'Hayatını rakamlarla gör: kaç gün yaşadın, kaç dolunay gördün, Güneş etrafında kaç km yol aldın?';
@@ -180,6 +181,7 @@
     state.birth = birth; state.now = now; state.name = $('name').value.trim();
     build();
     $('start').hidden = true; $('story').hidden = false;
+    hint.hidden = false; hint.classList.remove('off');
     document.documentElement.classList.add('snapOn');
     window.scrollTo(0, 0);
   }
@@ -187,6 +189,7 @@
     clearInterval(tick); cancelAnimationFrame(wkAnim.raf);
     state.birth = null; state.weeks = null; state.headline = [];
     $('story').innerHTML = ''; $('story').hidden = true; $('start').hidden = false;
+    hint.hidden = true; hint.classList.remove('off');
     $('date').value = ''; $('time').value = ''; check(false);
     document.documentElement.classList.remove('snapOn');
     window.scrollTo(0, 0);
@@ -412,4 +415,16 @@
   })();
 
   $('form').addEventListener('submit', (e) => { e.preventDefault(); show(); });
+
+  // ---------- scroll hint (results view only) ----------
+  // Tap: scroll to the next card. Fades for good once the user scrolls, or reaches the final card.
+  hint.addEventListener('click', () => {
+    const next = Array.from($('story').querySelectorAll('.card')).find((c) => c.getBoundingClientRect().top > 8);
+    if (next) window.scrollTo({ top: window.scrollY + next.getBoundingClientRect().top, behavior: reduce ? 'auto' : 'smooth' });
+  });
+  addEventListener('scroll', () => {
+    if (hint.hidden || hint.classList.contains('off')) return;
+    const cards = $('story').querySelectorAll('.card'), last = cards[cards.length - 1];
+    if (window.scrollY > 40 || (last && last.getBoundingClientRect().top < innerHeight * 0.5)) hint.classList.add('off');
+  }, { passive: true });
 })();

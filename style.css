@@ -100,6 +100,17 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(255,180,84
 
 .btn:disabled { opacity: .45; cursor: not-allowed; }
 
+/* scroll hint on the results view: fixed bottom centre, fades once the user scrolls */
+.story .card { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+.scroll-hint {
+  position: fixed; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 4;
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 14px;
+  background: none; border: 0; font: inherit; font-size: 13px; font-weight: 700; letter-spacing: .04em; color: var(--accent);
+  cursor: pointer; transition: opacity .4s ease, visibility .4s;
+}
+.scroll-hint svg { width: 26px; height: 26px; filter: drop-shadow(0 0 8px rgba(255,180,84,.45)); animation: bob 1.8s ease-in-out infinite; }
+.scroll-hint.off { opacity: 0; visibility: hidden; pointer-events: none; }
+
 /* life in weeks */
 .weeks .wk-wrap { width: 100%; margin-top: 14px; }
 .weeks canvas { display: block; width: 100%; border-radius: 14px; background: rgba(255,255,255,.03); border: 1px solid var(--line); }
