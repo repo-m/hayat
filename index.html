@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070b22">
+  <title>Hayatın Sayılarla</title>
+  <meta name="description" content="Doğum tarihini gir, hayatını rakamlarla gör: kaç gün, kaç dolunay, kaç kalp atışı. Aileyle paylaş.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:title" content="Hayatın Sayılarla">
+  <meta property="og:description" content="Doğum tarihini gir, hayatını rakamlarla gör.">
+  <meta property="og:url" content="https://repo-m.github.io/hayat/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Hayatın Sayılarla">
+  <meta name="twitter:description" content="Doğum tarihini gir, hayatını rakamlarla gör.">
+  <link rel="stylesheet" href="style.css?v=202612051845">
+</head>
+<body>
+  <canvas id="stars" aria-hidden="true"></canvas>
+
+  <main id="app">
+    <section class="screen start" id="start">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+          <circle cx="32" cy="32" r="8" fill="currentColor" stroke="none"/>
+          <ellipse cx="32" cy="32" rx="26" ry="10" transform="rotate(-25 32 32)"/>
+          <circle cx="52" cy="22" r="3" fill="currentColor" stroke="none"/>
+        </svg>
+      </div>
+      <h1>Hayatın<br><span>Sayılarla</span></h1>
+      <p class="sub">Doğum tarihini gir, hayatını rakamlarla gör.</p>
+      <form id="form" autocomplete="off">
+        <label class="field"><span>Adın <i>(isteğe bağlı)</i></span>
+          <input id="name" type="text" maxlength="30" placeholder="Adın" enterkeyhint="next"></label>
+        <label class="field"><span>Doğum tarihin</span>
+          <input id="date" type="date" required min="1900-01-01"></label>
+        <label class="field"><span>Doğum saatin <i>(isteğe bağlı)</i></span>
+          <input id="time" type="time"></label>
+        <p class="err" id="err" role="alert" hidden></p>
+        <button class="btn primary" type="submit">Göster</button>
+      </form>
+      <p class="privacy">Hiçbir şey kaydedilmez ya da gönderilmez. Doğum tarihin bu telefonda kalır.</p>
+    </section>
+
+    <div id="story" class="story" hidden></div>
+  </main>
+
+  <footer class="credit" id="credit">Made by m · built with Claude</footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="life.js?v=202612051845"></script>
+  <script src="app.js?v=202612051845"></script>
+</body>
+</html>
