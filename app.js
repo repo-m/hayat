@@ -184,8 +184,8 @@
     window.scrollTo(0, 0);
   }
   function reset() {
-    clearInterval(tick);
-    state.birth = null; state.headline = [];
+    clearInterval(tick); cancelAnimationFrame(wkAnim.raf);
+    state.birth = null; state.weeks = null; state.headline = [];
     $('story').innerHTML = ''; $('story').hidden = true; $('start').hidden = false;
     $('date').value = ''; $('time').value = ''; check(false);
     document.documentElement.classList.remove('snapOn');
@@ -286,7 +286,7 @@
       const ly = oy + y * cell;
       ctx.strokeStyle = 'rgba(255,211,138,.28)'; ctx.lineWidth = Math.max(0.6, cell * 0.08);
       ctx.beginPath(); ctx.moveTo(ox + lw, ly); ctx.lineTo(ox + w, ly); ctx.stroke();
-      if (opts.label) { ctx.fillStyle = '#ffd38a'; ctx.fillText(String(y), ox + lw - cell * 0.8, ly - cell * 0.5 * 0 - cell * 0.0); }
+      if (opts.label) { ctx.fillStyle = '#ffd38a'; ctx.fillText(String(y), ox + lw - cell * 0.8, ly); }
     }
     // milestone dots (e.g. 10.000th day) on already lived weeks
     ctx.fillStyle = '#050818';
@@ -345,7 +345,7 @@
     let y = 215;
     if (state.name) { x.fillStyle = '#f1f3ff'; fitText(x, state.name, 900, 76, 800); x.fillText(state.name, W / 2, y + 40); y += 70; }
     // grid: width 960, height follows rows; scale down if tall
-    let gw = 960; const rows = state.weeks.rows, avail = 1330 - y + 215 - 215;
+    let gw = 960; const rows = state.weeks.rows, avail = 1330 - (y + 40);
     const gh = (w) => (w - w * 0.07) / L.WEEK_COLS * rows;
     while (gh(gw) > avail && gw > 300) gw -= 10;
     const gx = (W - gw) / 2, gy = y + 40;
