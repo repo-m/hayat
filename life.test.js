@@ -173,3 +173,26 @@ test('life in weeks math', () => {
   assert.strictEqual(L.weekRows(4680), 91); // current week is in row 90
   assert.strictEqual(L.weekRows(5300), 102);
 });
+
+test('Fenerbahce Super Lig titles since birth', () => {
+  assert.strictEqual(L.FENER_TITLES.length, 19);
+  assert.strictEqual(L.fenerTitles(D(1950, 1, 1)).length, 19);
+  assert.strictEqual(L.fenerTitles(D(1985, 6, 15)).length, 8); // 1988-89 .. 2013-14
+  assert.strictEqual(L.fenerTitles(D(1985, 6, 15))[7].season, '1988–89');
+  assert.strictEqual(L.fenerTitles(D(2005, 1, 1)).length, 4);  // 2004-05, 2006-07, 2010-11, 2013-14
+  assert.strictEqual(L.fenerTitles(D(2015, 1, 1)).length, 0);
+  assert.strictEqual(L.fenerTitles(D(2005, 1, 1))[0].season, '2013–14'); // most recent first
+});
+
+test('Fenerbahce title: birth in May of the title year vs after season end', () => {
+  assert.strictEqual(L.fenerTitles(D(2014, 5, 10)).length, 1);  // born before the 2013-14 title was clinched
+  assert.strictEqual(L.fenerTitles(D(2014, 5, 31)).length, 1);  // end date itself counts
+  assert.strictEqual(L.fenerTitles(D(2014, 6, 1)).length, 0);   // after season end
+  assert.strictEqual(L.fenerTitles(D(1959, 3, 1)).length, 19);
+  assert.strictEqual(L.fenerTitles(D(1959, 6, 1)).length, 18);
+});
+
+test('years since last title', () => {
+  assert.strictEqual(L.yearsSince(2014, D(2026, 12, 5)), 12);
+  assert.strictEqual(L.yearsSince(2014, D(2026, 5, 1)), 11);
+});

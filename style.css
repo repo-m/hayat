@@ -118,3 +118,13 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(255,180,84
 .weeks .wk-cap b { color: var(--accent2); }
 .weeks .wk-sub { margin-top: 6px; }
 .weeks .btn { margin-top: 16px; }
+
+/* Fenerbahce card: yellow/navy accent, this card only */
+.card.fener .ico { color: #ffed00; filter: drop-shadow(0 0 16px rgba(0,32,91,.9)); }
+.card.fener .kicker { color: #ffed00; }
+.card.fener .big { color: #ffed00; text-shadow: 0 0 24px rgba(0,40,120,.8); }
+.card.fener .note b { color: #ffed00; }
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 14px; max-width: 360px; }
+.chip { font-size: 13px; padding: 4px 10px; border-radius: 999px; background: #0b1f5c; color: #ffed00; border: 1px solid #1b3a9a; font-variant-numeric: tabular-nums; }
+.chip.hot { background: #ffed00; color: #0b1f5c; border-color: #ffed00; font-weight: 700; }
+.card .note.fine { font-size: 13px; margin-top: 10px; opacity: .8; }

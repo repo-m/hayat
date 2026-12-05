@@ -19,6 +19,7 @@
     sleep: svg('<path d="M46 40A20 20 0 1 1 28 12a16 16 0 0 0 18 28z"/><path d="M44 10h9l-9 10h9" stroke-width="2.2"/>'),
     cup: svg('<path d="M20 10h24v14a12 12 0 0 1-24 0zM20 14H9c0 9 5 13 11 13M44 14h11c0 9-5 13-11 13M32 36v10M22 54h20M26 46h12v8H26z"/>'),
     rings: svg('<circle cx="16" cy="28" r="11"/><circle cx="32" cy="28" r="11"/><circle cx="48" cy="28" r="11"/><circle cx="24" cy="40" r="11"/><circle cx="40" cy="40" r="11"/>'),
+    fener: svg('<path d="M8 46l8-22 10 14 6-20 6 20 10-14 8 22z"/><path d="M10 54h44"/>'),
     planets: svg('<circle cx="26" cy="38" r="14" fill="currentColor" fill-opacity=".25"/><ellipse cx="26" cy="38" rx="24" ry="6" transform="rotate(-18 26 38)"/><circle cx="50" cy="14" r="5"/>'),
     cake: svg('<path d="M10 54h44M14 54V36h36v18M14 44c6 5 10-5 18 0s12-5 18 0M32 36V24M32 10c4 4 4 8 0 10-4-2-4-6 0-10z"/>'),
     flag: svg('<path d="M14 58V8M14 10h32l-8 10 8 10H14"/>'),
@@ -72,6 +73,12 @@
       'FIFA Erkekler Dünya Kupası, 2026 dahil. Bir sonraki: 2030.'));
     cards.push(card('rings', 'Doğduğundan beri', num(ol), 'Yaz Olimpiyatı',
       'Tokyo 2020 oyunları 2021\'de yapıldı; 1940 ve 1944 oyunları savaş yüzünden iptal edildi. Bir sonraki: Los Angeles 2028.'));
+    const ft = L.fenerTitles(birth);
+    cards.push(card('fener', 'Fenerbahçe Şampiyonlukları', num(ft.length), 'Süper Lig şampiyonluğu gördün',
+      ft.length ? 'Son şampiyonluk: <b>' + ft[0].season + '</b> (' + L.yearsSince(ft[0].year, now) + ' yıl önce)' :
+        'Sen doğduğundan beri sarı-lacivertliler henüz şampiyon olmadı; kupa seni bekliyor.',
+      (ft.length ? '<div class="chips">' + ft.map((t, i) => '<span class="chip' + (i === 0 ? ' hot' : '') + '">' + t.season + '</span>').join('') + '</div>' : '') +
+        '<p class="note fine">1959 öncesi şampiyonluklar hariç</p>', 'fener'));
     cards.push(card('planets', 'Diğer gezegenlerde yaşın', null, '', '',
       '<div class="rows">' + planets.map((p) => '<div><span>' + p.name + '</span><b>' + num(p.age, { dec: 1 }) + '</b></div>').join('') +
       '<div><span>Dünya</span><b>' + num(lv.years, { dec: 1 }) + '</b></div></div>'));
@@ -94,7 +101,7 @@
 
     state.headline = [
       ['Gün', L.fmt(lv.wholeDays)], ['Dolunay', L.fmt(moons)], ['Güneş etrafında (km)', L.fmt(km)],
-      ['Kalp atışı (yaklaşık)', L.fmt(beats)], ['Dünya Kupası', String(wc)], ['Yaz Olimpiyatı', String(ol)],
+      ['Kalp atışı (yaklaşık)', L.fmt(beats)], ['Dünya Kupası', String(wc)], ['Yaz Olimpiyatı', String(ol)], ['Fenerbahçe şampiyonluğu', String(ft.length)],
     ];
     cards.push('<section class="card final"><div class="ico" aria-hidden="true">' + ICON.star + '</div>' +
       '<p class="kicker">' + (name ? esc(name) : 'Hayatın') + ' sayılarla</p>' +
@@ -240,12 +247,13 @@
     if (state.name) {
       x.fillStyle = '#f1f3ff'; fitText(x, state.name, 900, 92, 800); x.fillText(state.name, W / 2, 520);
     }
-    const top = state.name ? 640 : 560, step = 180;
+    const top = state.name ? 640 : 560, n = state.headline.length;
+    const step = Math.min(180, Math.floor((H - 170 - top) / n)), vf = step < 170 ? 72 : 84;
     state.headline.forEach((h, i) => {
       const y = top + i * step;
       x.fillStyle = 'rgba(255,255,255,.06)'; roundRect(x, 90, y - 20, W - 180, step - 24, 28); x.fill();
       x.fillStyle = '#9aa3cf'; x.font = '500 30px ' + ff; x.fillText(h[0], W / 2, y + 28);
-      x.fillStyle = '#ffd38a'; fitText(x, h[1], W - 260, 84, 800); x.fillText(h[1], W / 2, y + 116);
+      x.fillStyle = '#ffd38a'; fitText(x, h[1], W - 260, vf, 800); x.fillText(h[1], W / 2, y + step - 64);
     });
     x.fillStyle = '#9aa3cf'; x.font = '500 30px ' + ff; x.fillText('repo-m.github.io/hayat', W / 2, H - 100);
     x.fillStyle = '#66709f'; x.font = '400 24px ' + ff; x.fillText('Made by m · built with Claude', W / 2, H - 56);

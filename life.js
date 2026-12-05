@@ -26,6 +26,17 @@
     [1976, 8], [1980, 8], [1984, 8], [1988, 10], [1992, 8], [1996, 8], [2000, 10], [2004, 8], [2008, 8],
     [2012, 8], [2016, 8], [2021, 8], [2024, 8]];
 
+  // Fenerbahce Super Lig (1. Lig since 1959) champion seasons: [label, year the season ended].
+  // Source: https://en.wikipedia.org/wiki/Fenerbah%C3%A7e_S.K._(football) (Honours, 19 titles) and
+  // https://en.wikipedia.org/wiki/List_of_Turkish_football_champions ("Performance since 1959": 19 times); checked 2026-12-05.
+  // 2025-26 champion: Galatasaray (26th title, per https://en.wikipedia.org/wiki/S%C3%BCper_Lig), so no new title.
+  // Only the Super Lig era; the 9 earlier national titles (1933-1950 etc.) are not included. Season counts as seen if
+  // birth <= 31 May of the end year. (The 1959 season was played in the calendar year 1959.)
+  const FENER_TITLES = [['1959', 1959], ['1960–61', 1961], ['1963–64', 1964], ['1964–65', 1965], ['1967–68', 1968],
+    ['1969–70', 1970], ['1973–74', 1974], ['1974–75', 1975], ['1977–78', 1978], ['1982–83', 1983], ['1984–85', 1985],
+    ['1988–89', 1989], ['1995–96', 1996], ['2000–01', 2001], ['2003–04', 2004], ['2004–05', 2005], ['2006–07', 2007],
+    ['2010–11', 2011], ['2013–14', 2014]];
+
   // World population, billions (approx., UN estimates)
   const POP = [[1900, 1.65], [1910, 1.75], [1920, 1.86], [1930, 2.07], [1940, 2.30], [1950, 2.53], [1960, 3.03],
     [1970, 3.70], [1980, 4.46], [1990, 5.32], [2000, 6.15], [2010, 6.99], [2020, 7.84], [2026, 8.2]];
@@ -130,6 +141,19 @@
   function worldCups(birth) { return countEvents(WORLD_CUPS, birth); }
   function olympics(birth) { return countEvents(OLYMPICS, birth); }
 
+  // Titles clinched on/after the birth date, most recent first: [{season, year}]
+  function fenerTitles(birth) {
+    return FENER_TITLES.filter(([, y]) => birth.getTime() <= new Date(y, 4, 31, 23, 59, 59).getTime())
+      .map(([season, year]) => ({ season, year })).reverse();
+  }
+  // Whole years from the end of the given season (31 May) to now.
+  function yearsSince(year, now) {
+    const end = new Date(year, 4, 31);
+    let y = now.getFullYear() - year;
+    if (now < new Date(now.getFullYear(), 4, 31)) y -= 1;
+    return Math.max(0, y);
+  }
+
   function weekday(date) { return WEEKDAYS[date.getDay()]; }
 
   // Next birthday strictly from today on (today counts as 0). Feb 29 -> Mar 1 in non-leap years.
@@ -189,9 +213,9 @@
 
   const api = {
     WEEK_COLS, WEEK_YEARS, weeksLived, totalWeeks, weekPos, weekRows,
-    DAY, SYNODIC, PLANETS, WORLD_CUPS, OLYMPICS, WEEKDAYS, MONTHS,
+    DAY, SYNODIC, PLANETS, WORLD_CUPS, OLYMPICS, FENER_TITLES, WEEKDAYS, MONTHS,
     calendarDays, parseBirth, formatDateInput, formatTimeInput, validateDateInput, validateTimeInput, lived, fullMoons, sunKm, heartbeats, breaths, sleepYears, planetAges,
-    worldCups, olympics, weekday, nextBirthday, dayMilestone, secondsMilestone, milestones,
+    worldCups, olympics, fenerTitles, yearsSince, weekday, nextBirthday, dayMilestone, secondsMilestone, milestones,
     popAt, population, fmt, fmtDec, fmtDate,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Life = api;
