@@ -156,3 +156,20 @@ test('validateTimeInput', () => {
   assert.strictEqual(L.validateTimeInput('12:60').ok, false);
   assert.strictEqual(L.validateTimeInput('08:').ok, false);
 });
+
+test('life in weeks math', () => {
+  assert.strictEqual(L.totalWeeks(), 4680);
+  assert.strictEqual(L.totalWeeks(90), 4680);
+  assert.strictEqual(L.weeksLived(0), 0);
+  assert.strictEqual(L.weeksLived(6), 0);
+  assert.strictEqual(L.weeksLived(7), 1);
+  assert.strictEqual(L.weeksLived(10000), 1428);
+  assert.deepStrictEqual(L.weekPos(0), { row: 0, col: 0 });
+  assert.deepStrictEqual(L.weekPos(51), { row: 0, col: 51 });
+  assert.deepStrictEqual(L.weekPos(52), { row: 1, col: 0 });
+  assert.deepStrictEqual(L.weekPos(4679), { row: 89, col: 51 });
+  assert.strictEqual(L.weekRows(1428), 90);
+  assert.strictEqual(L.weekRows(4679), 90);
+  assert.strictEqual(L.weekRows(4680), 91); // current week is in row 90
+  assert.strictEqual(L.weekRows(5300), 102);
+});

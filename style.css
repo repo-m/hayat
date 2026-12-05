@@ -99,3 +99,11 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(255,180,84
 }
 
 .btn:disabled { opacity: .45; cursor: not-allowed; }
+
+/* life in weeks */
+.weeks .wk-wrap { width: 100%; margin-top: 14px; }
+.weeks canvas { display: block; width: 100%; border-radius: 14px; background: rgba(255,255,255,.03); border: 1px solid var(--line); }
+.weeks .wk-cap { font-size: 18px; font-weight: 700; margin: 14px 0 0; font-variant-numeric: tabular-nums; }
+.weeks .wk-cap b { color: var(--accent2); }
+.weeks .wk-sub { margin-top: 6px; }
+.weeks .btn { margin-top: 16px; }

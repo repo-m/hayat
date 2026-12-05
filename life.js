@@ -179,7 +179,16 @@
   function fmtDec(n, digits) { return n.toFixed(digits).replace('.', ','); }
   function fmtDate(d) { return d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear(); }
 
+  // ---- life in weeks: 52 columns per row (year), 90 rows by default ----
+  const WEEK_COLS = 52, WEEK_YEARS = 90;
+  function weeksLived(days) { return Math.max(0, Math.floor(days / 7)); }
+  function totalWeeks(years) { return (years == null ? WEEK_YEARS : years) * WEEK_COLS; }
+  function weekPos(i) { return { row: Math.floor(i / WEEK_COLS), col: i % WEEK_COLS }; }
+  // rows to draw: 90, or more when the person is older so the grid never overflows
+  function weekRows(lived) { return Math.max(WEEK_YEARS, Math.floor(Math.max(0, lived) / WEEK_COLS) + 1); }
+
   const api = {
+    WEEK_COLS, WEEK_YEARS, weeksLived, totalWeeks, weekPos, weekRows,
     DAY, SYNODIC, PLANETS, WORLD_CUPS, OLYMPICS, WEEKDAYS, MONTHS,
     calendarDays, parseBirth, formatDateInput, formatTimeInput, validateDateInput, validateTimeInput, lived, fullMoons, sunKm, heartbeats, breaths, sleepYears, planetAges,
     worldCups, olympics, weekday, nextBirthday, dayMilestone, secondsMilestone, milestones,

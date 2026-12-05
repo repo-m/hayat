@@ -5,7 +5,7 @@
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const SITE = 'https://repo-m.github.io/hayat/';
   const TEASER = 'Hayatını rakamlarla gör: kaç gün yaşadın, kaç dolunay gördün, Güneş etrafında kaç km yol aldın?';
-  const state = { birth: null, name: '', now: null, headline: [] };
+  const state = { birth: null, name: '', now: null, headline: [], weeks: null };
 
   // ---------- icons (stroke SVG, currentColor) ----------
   const svg = (inner) => '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' + inner + '</svg>';
@@ -53,6 +53,8 @@
     const pop = L.population(birth);
     const planets = L.planetAges(d);
     const cards = [];
+    const wl = L.weeksLived(d), rows = L.weekRows(wl);
+    state.weeks = { lived: wl, left: Math.max(0, L.totalWeeks() - wl), rows: rows, marks: ms.filter((m) => m.kind === 'day').map((m) => Math.floor(m.label / 7)) };
 
     cards.push(card('days', who + 'şu ana kadar', num(lv.wholeDays), 'gün yaşadın',
       'Bu <b>' + num(lv.hours) + '</b> saat ve <b>' + num(lv.minutes) + '</b> dakika demek.',
@@ -83,6 +85,12 @@
       '<div><span>Şimdi (yaklaşık)</span><b>' + L.fmtDec(pop.now, 1) + ' milyar</b></div></div>' +
       '<p class="note">Sen doğduğundan beri dünyaya yaklaşık <b>' + L.fmtDec(pop.now - pop.atBirth, 1) + ' milyar</b> kişi eklendi.</p>'));
 
+    cards.push('<section class="card weeks"><p class="kicker">' + who + 'Hayatın Haftalarla</p>' +
+      '<div class="wk-wrap"><canvas id="wkCanvas" role="img" aria-label="Hayatın haftalarla: her kare bir hafta"></canvas></div>' +
+      '<p class="wk-cap">' + '<b>' + L.fmt(state.weeks.lived) + '</b> hafta yaşadın · <b>' + L.fmt(state.weeks.left) + '</b> hafta 90 yaşına kadar' + '</p>' +
+      '<p class="note wk-sub">Her kare bir hafta.</p>' +
+      '<button class="btn" id="shareWeeks" type="button">Haftalarımı paylaş</button></section>');
+
     state.headline = [
       ['Gün', L.fmt(lv.wholeDays)], ['Dolunay', L.fmt(moons)], ['Güneş etrafında (km)', L.fmt(km)],
       ['Kalp atışı (yaklaşık)', L.fmt(beats)], ['Dünya Kupası', String(wc)], ['Yaz Olimpiyatı', String(ol)],
@@ -98,6 +106,8 @@
     story.innerHTML = cards.join('');
     story.querySelectorAll('.big').forEach((b) => { const n = b.querySelector('.num'); if (n && L.fmt(+n.dataset.to).length > 11) b.classList.add('long'); });
     $('shareImg').addEventListener('click', shareImage);
+    $('shareWeeks').addEventListener('click', shareWeeks);
+    setupWeeks();
     $('shareLink').addEventListener('click', shareLink);
     $('again').addEventListener('click', reset);
     observe(story);
@@ -123,6 +133,7 @@
         if (!e.isIntersecting) return;
         e.target.classList.add('in');
         e.target.querySelectorAll('.num').forEach(countUp);
+        if (e.target.classList.contains('weeks')) animateWeeks();
         io.unobserve(e.target);
       });
     }, { threshold: 0.45 });
@@ -240,6 +251,126 @@
   function roundRect(x, px, py, w, h, r) {
     x.beginPath(); x.moveTo(px + r, py); x.arcTo(px + w, py, px + w, py + h, r); x.arcTo(px + w, py + h, px, py + h, r);
     x.arcTo(px, py + h, px, py, r); x.arcTo(px, py, px + w, py, r); x.closePath();
+  }
+
+  // ---------- life in weeks (canvas grid: 52 columns x 90+ rows) ----------
+  // Draws the grid into ctx at (ox,oy) with total width w. fill = rows revealed (fractional), pulse = 0..1 glow.
+  function drawWeeks(ctx, ox, oy, w, opts) {
+    const W = state.weeks, cols = L.WEEK_COLS, rows = W.rows, lw = opts.label ? w * 0.07 : 0;
+    const gw = w - lw, cell = gw / cols, sq = cell * 0.72, off = (cell - sq) / 2, r = sq * 0.22;
+    const fill = opts.fill == null ? rows : opts.fill, pulse = opts.pulse || 0;
+    const sq2 = (x, y, s) => { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, s, s, r); else ctx.rect(x, y, s, s); };
+    for (let row = 0; row < rows; row++) {
+      if (row >= fill) break;
+      const rowA = Math.min(1, fill - row);
+      for (let col = 0; col < cols; col++) {
+        const i = row * cols + col, x = ox + lw + col * cell + off, y = oy + row * cell + off;
+        if (i < W.lived) { ctx.globalAlpha = rowA; ctx.fillStyle = '#ffb454'; sq2(x, y, sq); ctx.fill(); }
+        else if (i === W.lived) {
+          ctx.globalAlpha = rowA; ctx.save();
+          ctx.shadowColor = '#ffd38a'; ctx.shadowBlur = sq * (1.5 + 3 * pulse);
+          ctx.fillStyle = '#fff1d0'; sq2(x - sq * 0.15 * pulse, y - sq * 0.15 * pulse, sq * (1 + 0.3 * pulse)); ctx.fill(); ctx.restore();
+        } else {
+          ctx.globalAlpha = rowA; ctx.strokeStyle = 'rgba(154,163,207,.30)'; ctx.lineWidth = Math.max(0.5, cell * 0.07);
+          sq2(x + 0.3, y + 0.3, sq - 0.6); ctx.stroke();
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
+    // decade lines + labels
+    const fs = Math.max(8, cell * 1.9);
+    ctx.font = '600 ' + fs + 'px ' + getComputedStyle(document.body).fontFamily;
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    for (let y = 10; y <= rows; y += 10) {
+      if (y > fill) break;
+      const ly = oy + y * cell;
+      ctx.strokeStyle = 'rgba(255,211,138,.28)'; ctx.lineWidth = Math.max(0.6, cell * 0.08);
+      ctx.beginPath(); ctx.moveTo(ox + lw, ly); ctx.lineTo(ox + w, ly); ctx.stroke();
+      if (opts.label) { ctx.fillStyle = '#ffd38a'; ctx.fillText(String(y), ox + lw - cell * 0.8, ly - cell * 0.5 * 0 - cell * 0.0); }
+    }
+    // milestone dots (e.g. 10.000th day) on already lived weeks
+    ctx.fillStyle = '#050818';
+    W.marks.forEach((wk) => {
+      if (wk >= W.lived || wk < 0 || wk >= rows * cols) return;
+      const p = L.weekPos(wk); if (p.row >= fill) return;
+      ctx.beginPath(); ctx.arc(ox + lw + p.col * cell + cell / 2, oy + p.row * cell + cell / 2, sq * 0.2, 0, 7); ctx.fill();
+    });
+    return cell * rows;
+  }
+  let wkAnim = { fill: null, raf: 0, started: false, dpr: 1 };
+  function wkHeight(cssW) { return (cssW - cssW * 0.07) / L.WEEK_COLS * state.weeks.rows; }
+  function wkRender() {
+    const cv = $('wkCanvas'); if (!cv || !state.weeks) return;
+    const cssW = cv.parentNode.clientWidth; if (!cssW) return;
+    const dpr = window.devicePixelRatio || 1, h = wkHeight(cssW);
+    cv.style.height = h + 'px'; cv.width = Math.round(cssW * dpr); cv.height = Math.round(h * dpr);
+    const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const t = performance.now() / 1000, pulse = reduce ? 0.5 : 0.5 + 0.5 * Math.sin(t * 2.6);
+    drawWeeks(ctx, 0, 0, cssW, { label: true, fill: wkAnim.fill == null ? (wkAnim.started ? state.weeks.rows : 0) : wkAnim.fill, pulse: pulse });
+  }
+  function setupWeeks() {
+    cancelAnimationFrame(wkAnim.raf);
+    wkAnim = { fill: null, raf: 0, started: false };
+    wkRender();
+  }
+  function animateWeeks() {
+    if (wkAnim.started) return; wkAnim.started = true;
+    const rows = state.weeks.rows, t0 = performance.now(), dur = reduce ? 0 : 1500;
+    (function step(t) {
+      const p = dur ? Math.min(1, (t - t0) / dur) : 1;
+      wkAnim.fill = p < 1 ? rows * (1 - Math.pow(1 - p, 2)) : null;
+      wkRender();
+      // keep pulsing while the card is on screen (cheap: ~one grid per frame, paused when hidden)
+      if (!reduce || p < 1) wkAnim.raf = requestAnimationFrame(step);
+    })(t0);
+  }
+  addEventListener('resize', () => wkRender());
+
+  async function shareWeeks() {
+    const btn = $('shareWeeks'); btn.disabled = true;
+    try {
+      const blob = await new Promise((res) => drawWeeksCanvas().toBlob(res, 'image/png'));
+      await shareBlob(blob, 'hayatin-haftalari.png', 'Hayatın Haftalarla');
+    } finally { btn.disabled = false; }
+  }
+  function drawWeeksCanvas() {
+    const W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d'), ff = getComputedStyle(document.body).fontFamily;
+    const g = x.createRadialGradient(W / 2, 0, 100, W / 2, 300, H * 0.9);
+    g.addColorStop(0, '#1a1650'); g.addColorStop(0.45, '#0b1233'); g.addColorStop(1, '#050818');
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    drawStarsOn(x, W, H);
+    x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+    x.fillStyle = '#ffb454'; x.font = '800 44px ' + ff; x.fillText('HAYATIN HAFTALARLA', W / 2, 150);
+    let y = 215;
+    if (state.name) { x.fillStyle = '#f1f3ff'; fitText(x, state.name, 900, 76, 800); x.fillText(state.name, W / 2, y + 40); y += 70; }
+    // grid: width 960, height follows rows; scale down if tall
+    let gw = 960; const rows = state.weeks.rows, avail = 1330 - y + 215 - 215;
+    const gh = (w) => (w - w * 0.07) / L.WEEK_COLS * rows;
+    while (gh(gw) > avail && gw > 300) gw -= 10;
+    const gx = (W - gw) / 2, gy = y + 40;
+    drawWeeks(x, gx, gy, gw, { label: true, fill: rows, pulse: 0.6 });
+    const by = gy + gh(gw) + 90;
+    x.textAlign = 'center'; x.fillStyle = '#f1f3ff'; x.font = '700 40px ' + ff;
+    x.fillText(L.fmt(state.weeks.lived) + ' hafta yaşadın', W / 2, by);
+    x.fillStyle = '#ffd38a'; x.font = '600 34px ' + ff;
+    x.fillText(L.fmt(state.weeks.left) + ' hafta 90 yaşına kadar', W / 2, by + 56);
+    x.fillStyle = '#9aa3cf'; x.font = '500 30px ' + ff; x.fillText('Her kare bir hafta.', W / 2, by + 110);
+    x.fillStyle = '#9aa3cf'; x.font = '500 30px ' + ff; x.fillText('repo-m.github.io/hayat', W / 2, H - 100);
+    x.fillStyle = '#66709f'; x.font = '400 24px ' + ff; x.fillText('Made by m · built with Claude', W / 2, H - 56);
+    return c;
+  }
+  async function shareBlob(blob, fname, title) {
+    const file = new File([blob], fname, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: title, text: title + ' ' + SITE }); return; }
+      catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = fname;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast('Görsel indirildi');
   }
   async function shareImage() {
     const btn = $('shareImg'); btn.disabled = true;
