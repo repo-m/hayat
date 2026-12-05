@@ -139,14 +139,32 @@
   }
 
   // ---------- flow ----------
+  // Validate both typed fields; showErr=true also shows the message. Enables/disables "Göster".
+  function check(showErr) {
+    const d = L.validateDateInput($('date').value, new Date()), t = L.validateTimeInput($('time').value);
+    const ok = d.ok && t.ok;
+    const dMsg = !d.ok && (showErr || $('date').value.length >= 10) ? d.error : '';
+    const tMsg = !t.ok && (showErr || $('time').value.length >= 5) ? t.error : '';
+    $('go').disabled = !ok;
+    $('err').textContent = dMsg || tMsg;
+    $('err').hidden = !$('err').textContent;
+    return { ok, iso: d.iso, time: t.value };
+  }
+  function typed(id, fmt) {
+    const el = $(id); let prev = '';
+    el.addEventListener('input', (e) => {
+      const deleting = (e.inputType || '').indexOf('delete') === 0 || el.value.length < prev.length;
+      el.value = fmt(el.value, deleting); prev = el.value;
+      check(false);
+    });
+  }
+  $('form').addEventListener('keydown', (e) => { if (e.key === 'Enter' && $('go').disabled) { e.preventDefault(); check(true); } });
+  typed('date', L.formatDateInput); typed('time', L.formatTimeInput);
+
   function show() {
-    const date = $('date').value, time = $('time').value, err = $('err');
-    const birth = L.parseBirth(date, time);
-    const now = new Date();
-    err.hidden = false;
-    if (!birth) { err.textContent = 'Geçerli bir doğum tarihi gir.'; return; }
-    if (birth.getFullYear() < 1900) { err.textContent = '1900 öncesini hesaplayamıyorum.'; return; }
-    if (birth > now) { err.textContent = 'Bu tarih gelecekte. Gelecekten mi geldin?'; return; }
+    const err = $('err'), v = check(true);
+    if (!v.ok) return;
+    const birth = L.parseBirth(v.iso, v.time), now = new Date();
     err.hidden = true;
     state.birth = birth; state.now = now; state.name = $('name').value.trim();
     build();
@@ -158,7 +176,7 @@
     clearInterval(tick);
     state.birth = null; state.headline = [];
     $('story').innerHTML = ''; $('story').hidden = true; $('start').hidden = false;
-    $('date').value = ''; $('time').value = '';
+    $('date').value = ''; $('time').value = ''; check(false);
     document.documentElement.classList.remove('snapOn');
     window.scrollTo(0, 0);
   }

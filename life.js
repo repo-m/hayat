@@ -50,6 +50,54 @@
     return d;
   }
 
+  // ---------- typed input: GG.AA.YYYY and SS:DD (pure) ----------
+  // Normalise pasted/typed text to day, month, year chunks. "1962-03-14", "14/03/1962", "14-3-1962" all work.
+  function splitDateParts(text) {
+    const t = String(text == null ? '' : text).trim();
+    let m = /^(\d{4})\D+(\d{1,2})\D+(\d{1,2})$/.exec(t);          // ISO order
+    if (m) return [m[3].padStart(2, '0'), m[2].padStart(2, '0'), m[1]];
+    m = /^(\d{1,2})\D+(\d{1,2})\D+(\d{1,4})$/.exec(t);            // D/M/Y with separators
+    if (m) return [m[1].padStart(2, '0'), m[2].padStart(2, '0'), m[3]];
+    const d = t.replace(/\D/g, '').slice(0, 8);
+    return [d.slice(0, 2), d.slice(2, 4), d.slice(4, 8)];
+  }
+  // Format while typing. deleting=true: never add a trailing dot (so Backspace does not bring it back).
+  function formatDateInput(text, deleting) {
+    const [d, m, y] = splitDateParts(text);
+    let out = d;
+    if (m) out += '.' + m; else if (d.length === 2 && !deleting) out += '.';
+    if (y) out += '.' + y; else if (m.length === 2 && !deleting) out += '.';
+    return out;
+  }
+  function formatTimeInput(text, deleting) {
+    const t = String(text == null ? '' : text).trim();
+    let h, mi;
+    const m = /^(\d{1,2})\D+(\d{1,2})$/.exec(t);
+    if (m) { h = m[1].padStart(2, '0'); mi = m[2]; } else { const d = t.replace(/\D/g, '').slice(0, 4); h = d.slice(0, 2); mi = d.slice(2, 4); }
+    let out = h;
+    if (mi) out += ':' + mi; else if (h.length === 2 && !deleting) out += ':';
+    return out;
+  }
+  const DATE_ERR = 'Geçerli bir tarih gir, ör. 14.03.1962';
+  const TIME_ERR = 'Geçerli bir saat gir, ör. 08:45';
+  // -> { ok, iso, error }. Real calendar date, year >= 1900, not in the future.
+  function validateDateInput(text, now) {
+    const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(formatDateInput(text, true));
+    if (!m) return { ok: false, error: DATE_ERR };
+    const day = +m[1], mon = +m[2], year = +m[3];
+    const d = new Date(year, mon - 1, day);
+    if (year < 1900 || d.getFullYear() !== year || d.getMonth() !== mon - 1 || d.getDate() !== day) return { ok: false, error: DATE_ERR };
+    if (d > (now || new Date())) return { ok: false, error: 'Bu tarih gelecekte. Gelecekten mi geldin?' };
+    return { ok: true, iso: m[3] + '-' + m[2] + '-' + m[1], error: '' };
+  }
+  // Empty is fine (optional). -> { ok, value: 'HH:MM' | '', error }
+  function validateTimeInput(text) {
+    if (!String(text || '').trim()) return { ok: true, value: '', error: '' };
+    const m = /^(\d{2}):(\d{2})$/.exec(formatTimeInput(text, true));
+    if (!m || +m[1] > 23 || +m[2] > 59) return { ok: false, value: '', error: TIME_ERR };
+    return { ok: true, value: m[0], error: '' };
+  }
+
   function lived(birth, now) {
     const ms = Math.max(0, now - birth);
     const days = ms / DAY;
@@ -133,7 +181,7 @@
 
   const api = {
     DAY, SYNODIC, PLANETS, WORLD_CUPS, OLYMPICS, WEEKDAYS, MONTHS,
-    calendarDays, parseBirth, lived, fullMoons, sunKm, heartbeats, breaths, sleepYears, planetAges,
+    calendarDays, parseBirth, formatDateInput, formatTimeInput, validateDateInput, validateTimeInput, lived, fullMoons, sunKm, heartbeats, breaths, sleepYears, planetAges,
     worldCups, olympics, weekday, nextBirthday, dayMilestone, secondsMilestone, milestones,
     popAt, population, fmt, fmtDec, fmtDate,
   };

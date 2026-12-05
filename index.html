@@ -14,7 +14,7 @@
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Hayatın Sayılarla">
   <meta name="twitter:description" content="Doğum tarihini gir, hayatını rakamlarla gör.">
-  <link rel="stylesheet" href="style.css?v=202612051845">
+  <link rel="stylesheet" href="style.css?v=202612051851">
 </head>
 <body>
   <canvas id="stars" aria-hidden="true"></canvas>
@@ -34,11 +34,11 @@
         <label class="field"><span>Adın <i>(isteğe bağlı)</i></span>
           <input id="name" type="text" maxlength="30" placeholder="Adın" enterkeyhint="next"></label>
         <label class="field"><span>Doğum tarihin</span>
-          <input id="date" type="date" required min="1900-01-01"></label>
+          <input id="date" class="big" type="text" inputmode="numeric" autocomplete="bday" placeholder="GG.AA.YYYY" maxlength="10" enterkeyhint="go" aria-describedby="err" required></label>
         <label class="field"><span>Doğum saatin <i>(isteğe bağlı)</i></span>
-          <input id="time" type="time"></label>
+          <input id="time" class="big" type="text" inputmode="numeric" autocomplete="off" placeholder="SS:DD" maxlength="5" enterkeyhint="go"></label>
         <p class="err" id="err" role="alert" hidden></p>
-        <button class="btn primary" type="submit">Göster</button>
+        <button class="btn primary" id="go" type="submit" disabled>Göster</button>
       </form>
       <p class="privacy">Hiçbir şey kaydedilmez ya da gönderilmez. Doğum tarihin bu telefonda kalır.</p>
     </section>
@@ -49,7 +49,7 @@
   <footer class="credit" id="credit">Made by m · built with Claude</footer>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="life.js?v=202612051845"></script>
-  <script src="app.js?v=202612051845"></script>
+  <script src="life.js?v=202612051851"></script>
+  <script src="app.js?v=202612051851"></script>
 </body>
 </html>

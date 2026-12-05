@@ -104,3 +104,55 @@ test('format', () => {
   assert.strictEqual(L.fmtDec(1.5, 1), '1,5');
   assert.strictEqual(L.fmtDate(D(2027, 5, 19)), '19 Mayıs 2027');
 });
+
+test('formatDateInput while typing', () => {
+  const f = L.formatDateInput;
+  assert.strictEqual(f('1'), '1');
+  assert.strictEqual(f('14'), '14.');
+  assert.strictEqual(f('140'), '14.0');
+  assert.strictEqual(f('1403'), '14.03.');
+  assert.strictEqual(f('14031962'), '14.03.1962');
+  assert.strictEqual(f('14.03.19'), '14.03.19');
+  assert.strictEqual(f('abc14x03y1962999'), '14.03.1962');
+  // deleting: no trailing dot comes back
+  assert.strictEqual(f('14', true), '14');
+  assert.strictEqual(f('14.03', true), '14.03');
+  assert.strictEqual(f('14.03.', true), '14.03');
+});
+
+test('formatDateInput paste variants', () => {
+  for (const p of ['14/03/1962', '14-03-1962', '1962-03-14', '14.03.1962', ' 1962/3/14 ', '14.3.1962'])
+    assert.strictEqual(L.formatDateInput(p), '14.03.1962', p);
+});
+
+test('formatTimeInput', () => {
+  assert.strictEqual(L.formatTimeInput('0'), '0');
+  assert.strictEqual(L.formatTimeInput('08'), '08:');
+  assert.strictEqual(L.formatTimeInput('0845'), '08:45');
+  assert.strictEqual(L.formatTimeInput('08', true), '08');
+  assert.strictEqual(L.formatTimeInput('8:45'), '08:45');
+});
+
+test('validateDateInput', () => {
+  const now = D(2026, 12, 5);
+  const v = (s) => L.validateDateInput(s, now);
+  assert.strictEqual(v('29.02.2023').ok, false);
+  assert.match(v('29.02.2023').error, /Geçerli bir tarih gir/);
+  assert.deepStrictEqual([v('29.02.2024').ok, v('29.02.2024').iso], [true, '2024-02-29']);
+  assert.strictEqual(v('29.02.1900').ok, false);       // 1900 not leap
+  assert.strictEqual(v('31.12.1899').ok, false);       // < 1900
+  assert.strictEqual(v('01.01.1900').ok, true);
+  assert.strictEqual(v('06.12.2026').ok, false);       // future
+  assert.strictEqual(v('05.12.2026').ok, true);        // today
+  assert.strictEqual(v('14.03.').ok, false);
+  assert.strictEqual(v('').ok, false);
+  assert.strictEqual(v('1962-03-14').iso, '1962-03-14');
+});
+
+test('validateTimeInput', () => {
+  assert.strictEqual(L.validateTimeInput('').ok, true);
+  assert.strictEqual(L.validateTimeInput('08:45').value, '08:45');
+  assert.strictEqual(L.validateTimeInput('24:00').ok, false);
+  assert.strictEqual(L.validateTimeInput('12:60').ok, false);
+  assert.strictEqual(L.validateTimeInput('08:').ok, false);
+});
